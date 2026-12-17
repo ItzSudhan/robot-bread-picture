@@ -269,6 +269,11 @@ def robot(c):
     # a floury swipe across the face screen, and flour settled on every ledge
     c.fill(ellipse(590, 534, 46, 20, rot=0.55), hexc('FFFFFF'), alpha=0.5, blur=9, clip=sm)
     c.fill(ellipse(446, 622, 30, 12, rot=-0.3), hexc('FFFFFF'), alpha=0.32, blur=8, clip=sm)
+    # a floury mitt-print on the side of the head, and flour on the ear bolts
+    c.fill(ellipse(422, 548, 20, 30, rot=0.2), hexc('FFFFFF'), alpha=0.75, blur=4, clip=hm)
+    dust(c, 422, 548, 18, 24, 14, clip=hm, seed=53, alpha=0.9)
+    for x in (400, 640):
+        c.fill(ellipse(x, 560, 16, 6), hexc('FFFFFF'), alpha=0.75, blur=3)
     dust(c, 590, 534, 34, 16, 18, clip=sm, seed=41, alpha=0.8)
     c.fill(ellipse(520, 490, 110, 12), hexc('FFFFFF'), alpha=0.7, blur=5, clip=hm)
     c.fill(ellipse(520, 668, 70, 9), hexc('FFFFFF'), alpha=0.6, blur=4, clip=bm)
