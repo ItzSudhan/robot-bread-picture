@@ -266,6 +266,19 @@ def robot(c):
     dust(c, 520, 836, 40, 10, 18, clip=bm, seed=17, alpha=0.6)
     for x in (490, 550):
         dust(c, x, 876, 22, 8, 10, seed=19 + x, alpha=0.7)
+    # a floury swipe across the face screen, and flour settled on every ledge
+    c.fill(ellipse(590, 534, 46, 20, rot=0.55), hexc('FFFFFF'), alpha=0.5, blur=9, clip=sm)
+    c.fill(ellipse(446, 622, 30, 12, rot=-0.3), hexc('FFFFFF'), alpha=0.32, blur=8, clip=sm)
+    dust(c, 590, 534, 34, 16, 18, clip=sm, seed=41, alpha=0.8)
+    c.fill(ellipse(520, 490, 110, 12), hexc('FFFFFF'), alpha=0.7, blur=5, clip=hm)
+    c.fill(ellipse(520, 668, 70, 9), hexc('FFFFFF'), alpha=0.6, blur=4, clip=bm)
+    dust(c, 520, 672, 64, 10, 26, clip=bm, seed=43, alpha=0.85)
+    rnd = Rand(47)
+    for pts in ([(458, 700), (392, 600), (370, 480), (382, 398)],
+                [(582, 700), (660, 600), (700, 490), (700, 400)]):
+        for (x, y) in smooth_open(pts, 10)[2::3]:
+            c.fill(circle(x + (rnd() - 0.5) * 18, y + (rnd() - 0.5) * 10, 2.5 + rnd() * 3, 10),
+                   hexc('FFFFFF'), alpha=0.85)
     # chef's hat, knocked crooked
     ox, oy = 520, 494
     puffs = [transform(p, rot=-9, ox=ox, oy=oy) for p in
