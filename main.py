@@ -23,6 +23,44 @@ def star4(cx, cy, r, k=0.28):
     return pts
 
 
+class Lifted:
+    """Draws onto a canvas shifted by (0, dy), gradients included, so a
+    whole group (the loaf, its mitts and flag) can be raised as one."""
+
+    def __init__(self, c, dy):
+        self.c, self.dy = c, dy
+
+    def _pts(self, contours):
+        if contours is None:
+            return None
+        if contours and isinstance(contours[0], tuple):
+            return [(x, y + self.dy) for x, y in contours]
+        return [self._pts(k) for k in contours]
+
+    def _paint(self, paint):
+        if callable(paint):
+            dy = self.dy
+            return lambda x, y: paint(x, y - dy)
+        return paint
+
+    def mask(self, contours, ss=4):
+        return self.c.mask(self._pts(contours), ss)
+
+    def fill(self, contours, paint, alpha=1.0, blur=0, clip=None, mask=None, mode='normal'):
+        return self.c.fill(self._pts(contours), self._paint(paint), alpha, blur, clip, mask, mode)
+
+    def line(self, pts, width, paint, alpha=1.0, closed=False, blur=0, clip=None):
+        return self.c.line(self._pts(pts), width, self._paint(paint), alpha, closed, blur, clip)
+
+    def text(self, s, x, y, size, width, paint, alpha=1.0, spacing=1.5, align='left', rot=0.0,
+             clip=None, blur=0):
+        return self.c.text(s, x, y + self.dy, size, width, self._paint(paint), alpha, spacing,
+                           align, rot, clip, blur)
+
+
+LIFT = -36
+
+
 class Rand:
     """Small deterministic generator, so every run draws the same dust."""
 
@@ -96,7 +134,7 @@ def flour_bag(c):
     c.fill(ellipse(104, 156, 84, 22), hexc('F1EEE8'), alpha=0.8, blur=8)
     c.fill(rrect(22, 430, 262, 650, 26), hexc('4A7FB5'))
     c.fill(rrect(34, 442, 250, 638, 20), hexc('F8F2E6'))
-    c.text('FLOUR', 142, 470, 52, 11, hexc('3E6FA3'), align='center', spacing=1.2)
+    c.text('FLOUR', 142, 474, 42, 9, hexc('3E6FA3'), align='center', spacing=1.3)
     gold = hexc('D9A441')
     c.line([(142, 612), (142, 556)], 6, gold)
     for k in range(4):
@@ -220,8 +258,8 @@ def robot(c):
         c.fill(ellipse(x + (-6 if x < 520 else 6), 886, 30, 14),
                linear((0, 872), (0, 900), hexc('5C6B78'), hexc('34404B')))
     # arms reaching up to the loaf
-    arm(c, [(458, 700), (392, 600), (370, 480), (382, 398)])
-    arm(c, [(582, 700), (660, 600), (700, 490), (700, 400)])
+    arm(c, [(458, 700), (390, 596), (368, 470), (382, 398 + LIFT)])
+    arm(c, [(582, 700), (662, 596), (702, 480), (700, 400 + LIFT)])
     # body with a little apron
     bm = c.fill(rrect(448, 664, 592, 846, 38), linear((448, 0), (592, 0), hexc('9BE3D6'), mint_d))
     c.fill(ellipse(472, 700, 28, 40), hexc('FFFFFF'), alpha=0.35, blur=14, clip=bm)
@@ -279,15 +317,18 @@ def robot(c):
     c.fill(ellipse(520, 668, 70, 9), hexc('FFFFFF'), alpha=0.6, blur=4, clip=bm)
     dust(c, 520, 672, 64, 10, 26, clip=bm, seed=43, alpha=0.85)
     rnd = Rand(47)
-    for pts in ([(458, 700), (392, 600), (370, 480), (382, 398)],
-                [(582, 700), (660, 600), (700, 490), (700, 400)]):
+    for pts in ([(458, 700), (390, 596), (368, 470), (382, 398 + LIFT)],
+                [(582, 700), (662, 596), (702, 480), (700, 400 + LIFT)]):
         for (x, y) in smooth_open(pts, 10)[2::3]:
             c.fill(circle(x + (rnd() - 0.5) * 18, y + (rnd() - 0.5) * 10, 2.5 + rnd() * 3, 10),
                    hexc('FFFFFF'), alpha=0.85)
     # chef's hat, knocked crooked
     ox, oy = 520, 494
     puffs = [transform(p, rot=-9, ox=ox, oy=oy) for p in
-             (circle(468, 428, 40), circle(520, 404, 50), circle(574, 426, 40), circle(520, 440, 44))]
+             (circle(472, 436, 34), circle(520, 418, 40), circle(568, 434, 34), circle(520, 446, 38))]
+    c.fill([transform(p, dx=5, dy=7, rot=-9, ox=ox, oy=oy) for p in
+            (circle(472, 436, 34), circle(520, 418, 40), circle(568, 434, 34))],
+           hexc('B9A58C'), alpha=0.35, blur=8)
     band = transform(rrect(454, 440, 586, 498, 12), rot=-9, ox=ox, oy=oy)
     c.fill(puffs, radial(480, 390, 170, hexc('FFFFFF'), hexc('E2DACF')))
     c.fill(band, linear((0, 440), (0, 498), hexc('FFFFFF'), hexc('E9E2D7')))
@@ -312,15 +353,15 @@ def wobble(c):
         c.line(arc_pts(790, 170, r, r, -60, 10, 12), 5, hexc('B07A4A'), alpha=a)
 
 
-def flourishes(c):
+def flourishes(c, up):
     # steam curling off the fresh loaf
     for k, x in enumerate((560, 610, 660)):
-        pts = [(x + 12 * math.sin(t / 6 + k * 1.7), 150 - t * 2.6) for t in range(0, 34)]
-        c.line(smooth_open(pts[::3], 6), 7, hexc('FFFFFF'), alpha=0.6, blur=2)
+        pts = [(x + 12 * math.sin(t / 6 + k * 1.7), 150 - t * 2.6) for t in range(0, 30)]
+        up.line(smooth_open(pts[::3], 6), 7, hexc('FFFFFF'), alpha=0.6, blur=2)
     # ta-da sparkles
     for x, y, r in ((300, 290, 26), (812, 300, 22), (300, 420, 15), (500, 112, 13)):
-        c.fill(star4(x, y, r), hexc('FFD978'), alpha=0.55, blur=7)
-        c.fill(star4(x, y, r), hexc('FFF7DC'))
+        up.fill(star4(x, y, r), hexc('FFD978'), alpha=0.55, blur=7)
+        up.fill(star4(x, y, r), hexc('FFF7DC'))
     # flour drifting down, and floury footprints
     for x, y, r in ((330, 470, 4), (350, 520, 3), (705, 470, 4), (720, 540, 3), (450, 160, 3),
                     (690, 140, 3.5), (318, 340, 3), (742, 380, 3.5), (520, 470, 3)):
@@ -337,12 +378,13 @@ def main():
     flour_bag(c)
     recipe_book(c)
     robot(c)
-    flag(c)
-    loaf(c)
-    wobble(c)
-    mitt(c, 382, 372, -12)
-    mitt(c, 708, 380, 12, flip=True)
-    flourishes(c)
+    up = Lifted(c, LIFT)
+    flag(up)
+    loaf(up)
+    wobble(up)
+    mitt(up, 382, 372, -12)
+    mitt(up, 708, 380, 12, flip=True)
+    flourishes(c, up)
     size = save(c, os.path.join(out, 'entry.png'))
     print('wrote entry.png', size, 'bytes')
 
