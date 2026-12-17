@@ -224,7 +224,9 @@ def robot(c):
     apron = smooth_closed([(474, 712), (566, 712), (572, 800), (520, 840), (468, 800)], 8)
     am = c.fill(apron, hexc('FFF8EE'), clip=bm)
     c.line([(448, 716), (592, 716)], 6, hexc('F2B6A0'), clip=bm)
-    c.fill(rrect(496, 756, 544, 790, 8), hexc('F2B6A0'), alpha=0.8)
+    heart = smooth_closed([(520, 792), (496, 768), (494, 752), (506, 744), (520, 754),
+                           (534, 744), (546, 752), (544, 768)], 8)
+    c.fill(heart, hexc('F48A8A'))
     c.fill(ellipse(540, 772, 30, 18, rot=0.4), hexc('FFFFFF'), alpha=0.7, blur=6, clip=bm)
     # a floury mitt-print on the apron
     c.fill(ellipse(488, 812, 14, 9), hexc('E9DCCB'), alpha=0.8, clip=am)
@@ -271,13 +273,30 @@ def robot(c):
         c.line(transform([(px, 448), (px, 492)], rot=-9, ox=ox, oy=oy), 3, hexc('DCD3C5'))
 
 
+def flag(c):
+    # a toothpick flag, planted with great ceremony in the slumped side
+    c.line([(436, 300), (436, 112)], 6, hexc('C9A27A'))
+    c.line([(436, 300), (436, 112)], 2, hexc('E8CDA8'))
+    cloth = [(436, 116), (300, 106), (306, 160), (436, 172)]
+    c.fill(transform(cloth, dx=4, dy=6), hexc('A0703F'), alpha=0.25, blur=6)
+    c.fill(cloth, linear((300, 0), (436, 0), hexc('FFF9EE'), hexc('F4E6D0')))
+    c.text('MY 1ST', 369, 115, 16, 3.4, hexc('D2473A'), align='center', spacing=1.3, rot=4)
+    c.text('LOAF!', 369, 138, 16, 3.4, hexc('D2473A'), align='center', spacing=1.3, rot=4)
+
+
+def wobble(c):
+    # the tall side is teetering, and everyone can tell except the baker
+    for r, a in ((36, 0.8), (54, 0.55)):
+        c.line(arc_pts(790, 170, r, r, -60, 10, 12), 5, hexc('B07A4A'), alpha=a)
+
+
 def flourishes(c):
     # steam curling off the fresh loaf
     for k, x in enumerate((560, 610, 660)):
         pts = [(x + 12 * math.sin(t / 6 + k * 1.7), 150 - t * 2.6) for t in range(0, 34)]
         c.line(smooth_open(pts[::3], 6), 7, hexc('FFFFFF'), alpha=0.6, blur=2)
     # ta-da sparkles
-    for x, y, r in ((312, 250, 30), (775, 300, 24), (300, 420, 15), (760, 165, 16), (460, 120, 12)):
+    for x, y, r in ((300, 290, 26), (812, 300, 22), (300, 420, 15), (500, 112, 13)):
         c.fill(star4(x, y, r), hexc('FFD978'), alpha=0.55, blur=7)
         c.fill(star4(x, y, r), hexc('FFF7DC'))
     # flour drifting down, and floury footprints
@@ -296,7 +315,9 @@ def main():
     flour_bag(c)
     recipe_book(c)
     robot(c)
+    flag(c)
     loaf(c)
+    wobble(c)
     mitt(c, 382, 372, -12)
     mitt(c, 708, 380, 12, flip=True)
     flourishes(c)
