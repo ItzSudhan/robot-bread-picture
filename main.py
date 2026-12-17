@@ -334,6 +334,10 @@ def robot(c):
     c.fill(band, linear((0, 440), (0, 498), hexc('FFFFFF'), hexc('E9E2D7')))
     for px in (480, 520, 560):
         c.line(transform([(px, 448), (px, 492)], rot=-9, ox=ox, oy=oy), 3, hexc('DCD3C5'))
+    # a floury thumbprint on the brim, where it was pushed back on
+    hb = c.mask(band)
+    c.fill(ellipse(572, 470, 16, 11, rot=-0.2), hexc('E6DCCB'), alpha=0.9, clip=hb)
+    dust(c, 572, 470, 14, 9, 8, clip=hb, seed=61, alpha=0.9)
 
 
 def flag(c):
