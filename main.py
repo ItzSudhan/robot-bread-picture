@@ -118,7 +118,7 @@ def boule_shape():
 def loaf(c):
     shape = boule_shape()
     c.fill([[(x + 6, y + 14) for x, y in k] for k in shape], hexc('6E4224'), alpha=0.35, blur=16)
-    m = c.fill(shape, radial(520, 150, 360, hexc('EDBB72'), hexc('8A461A'), ry=260))
+    m = c.fill(shape, radial(540, 140, 360, hexc('F0B860'), hexc('8E4416'), ry=260))
     # volume: a deep-baked underside, a sag line where the dough spread out,
     # and a warm rim light on the high side
     c.fill(ellipse(510, LOAF_FLOOR + 6, 260, 44), hexc('4A230C'), alpha=0.75, blur=20, clip=m)
