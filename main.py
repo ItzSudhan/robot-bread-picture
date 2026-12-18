@@ -211,6 +211,12 @@ def robot_body(c):
     dust(c, RX - 40, 500, 40, 14, 22, clip=bm, seed=11)
     dust(c, RX + 60, 760, 30, 16, 16, clip=bm, seed=13)
     c.fill(ellipse(RX, 478, 80, 9), WHITE, alpha=0.6, blur=4, clip=bm)
+    # flour settled thick on both shoulders and down the front
+    for sx, seed in ((-1, 71), (1, 73)):
+        c.fill(ellipse(RX + sx * 70, 486, 34, 16), WHITE, alpha=0.8, blur=5, clip=bm)
+        dust(c, RX + sx * 70, 490, 30, 14, 20, clip=bm, seed=seed, alpha=0.95)
+    for x in (RX - 40, RX + 40):
+        dust(c, x, 840, 14, 26, 10, seed=x + 5, alpha=0.85)
     # neck
     c.fill(rrect(RX - 26, 448, RX + 26, 480, 8), hexc('53606C'))
     return bm
@@ -251,6 +257,9 @@ def robot_head(c):
     c.fill(T(ellipse(RX - 120, 300, 18, 28, rot=0.2)), WHITE, alpha=0.75, blur=4, clip=hm)
     dust(c, *T([(RX + 110, 436)])[0], 26, 14, 20, clip=hm, seed=3)
     dust(c, *T([(RX - 110, 250)])[0], 30, 14, 24, clip=hm, seed=5)
+    # and a whole puff of it on the top of the head, under the hat
+    c.fill(T(ellipse(RX - 40, 244, 90, 14)), WHITE, alpha=0.75, blur=5, clip=hm)
+    dust(c, *T([(RX - 40, 246)])[0], 80, 12, 30, clip=hm, seed=77, alpha=0.95)
     # chef's hat, knocked crooked
     hox, hoy = RX + 10, 238
     pts = [(RX - 44, 186, 38), (RX + 8, 164, 46), (RX + 60, 182, 38), (RX + 8, 196, 42)]
